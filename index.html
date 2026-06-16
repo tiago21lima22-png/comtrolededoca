@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Logístico · Mercado Livre</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="style.css">
+
+<!-- Bibliotecas externas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════
+     TELA DE LOGIN (exibida antes de qualquer dado)
+     ════════════════════════════════════════════════════ -->
+<div id="login-screen" class="login-screen">
+  <div class="login-box">
+    <img class="login-logo" src="https://images.seeklogo.com/logo-png/26/2/mercado-livre-logo-png_seeklogo-264236.png" alt="Mercado Livre">
+    <h1 class="login-title">Painel Logístico</h1>
+    <p class="login-sub">Entre com sua conta de equipe para continuar</p>
+
+    <form id="login-form" class="login-form">
+      <div class="fld" id="login-name-field" style="display:none;">
+        <label>Nome</label>
+        <input type="text" id="login-name" placeholder="Seu nome completo" autocomplete="name">
+      </div>
+      <div class="fld" id="login-role-field" style="display:none;">
+        <label>Função</label>
+        <select id="login-role">
+          <option value="operador">Operador (Trabalhar em Doca)</option>
+          <option value="administrador">Administrador (Gerenciar e Relatar)</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>E-mail</label>
+        <input type="email" id="login-email" placeholder="seu.nome@empresa.com" autocomplete="username" required>
+      </div>
+      <div class="fld">
+        <label>Senha</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <div id="login-error" class="login-error" style="display:none;"></div>
+      <button type="submit" class="btn btn-primary" id="login-submit-btn" style="margin-top:6px;">
+        <i class="ti ti-login-2"></i>Entrar
+      </button>
+    </form>
+
+    <button id="login-toggle-mode" class="login-toggle">Ainda não tem conta? Criar acesso</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     APLICAÇÃO PRINCIPAL (exibida só após login)
+     ════════════════════════════════════════════════════ -->
+<div id="app-root" class="app-root" style="display:none;">
+
+  <header class="header">
+    <a class="header-brand" href="#">
+      <img class="header-logo" src="https://images.seeklogo.com/logo-png/26/2/mercado-livre-logo-png_seeklogo-264236.png" alt="Mercado Livre">
+    </a>
+    <div class="header-div"></div>
+    <span class="header-label">Painel Operacional</span>
+    <div class="header-right">
+      <span id="header-date"></span>
+      <span id="header-clock"></span>
+      <span class="header-sync" id="header-sync" title="Status de sincronização">
+        <i class="ti ti-cloud-check"></i>
+      </span>
+      <div class="header-user" id="header-user-menu">
+        <span class="header-user-email" id="header-user-email"></span>
+        <button class="header-logout-btn" id="logout-btn" title="Sair">
+          <i class="ti ti-logout"></i>
+        </button>
+      </div>
+      <div class="header-badge">Logística</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Navegação">
+      <!-- Operador -->
+      <div class="sidebar-sec operator-only">Doca</div>
+      <div class="nav-item active operator-only" id="nav-operator" data-tab="operator"><i class="ti ti-anchor"></i>Painel da Doca</div>
+      
+      <!-- Administrador -->
+      <div class="sidebar-sec admin-only">Atendimento</div>
+      <div class="nav-item admin-only" id="nav-admin-tickets" data-tab="admin-tickets"><i class="ti ti-ticket"></i>Fila de Chamados</div>
+      <div class="sidebar-sec admin-only">Relatórios</div>
+      <div class="nav-item admin-only" id="nav-form" data-tab="form"><i class="ti ti-file-plus"></i>Novo relatório</div>
+      <div class="nav-item admin-only" id="nav-hist" data-tab="hist"><i class="ti ti-history"></i>Histórico</div>
+      <div class="sidebar-sec admin-only">Análise</div>
+      <div class="nav-item admin-only" id="nav-dash" data-tab="dash"><i class="ti ti-chart-line"></i>Dashboard mensal</div>
+      
+      <div class="sidebar-foot">
+        <div class="sidebar-foot-txt">Mercado Livre · Operações<br>Dados sincronizados na nuvem</div>
+      </div>
+    </nav>
+
+    <main class="main">
+
+      <!-- ── PAINEL DO OPERADOR ── -->
+      <section class="panel active" id="panel-operator">
+        <div class="breadcrumb"><i class="ti ti-anchor"></i><span>Operação</span><i class="ti ti-chevron-right"></i><span>Painel da Doca</span></div>
+        <div class="pg-title">Controle da Doca</div>
+        <div class="pg-sub">Selecione sua doca ativa e abra chamados de emergência caso precise de ajuda. · <strong id="operator-date-display" style="color:var(--ml-blue);"></strong></div>
+
+        <!-- Seleção de Doca -->
+        <div class="card">
+          <div class="card-title"><i class="ti ti-anchor"></i>Selecione a Doca em que está Trabalhando</div>
+          <div class="dock-selector-grid" id="dock-selector-grid">
+            <!-- Gerado via JS: Docas 01 a 12 -->
+          </div>
+          <div class="active-dock-banner" id="active-dock-banner" style="display:none;">
+            Doca Selecionada: <strong id="active-dock-name">—</strong>
+          </div>
+        </div>
+
+        <!-- Abertura de Chamado -->
+        <div class="card" id="ticket-form-card" style="display:none;">
+          <div class="card-title text-danger"><i class="ti ti-alert-triangle"></i>Abrir Chamado de Suporte de Emergência</div>
+          <p class="pg-sub" style="margin-top:-10px; margin-bottom:15px;">Use este canal para problemas graves que impedem o fluxo de expedição/recebimento.</p>
+          
+          <form id="ticket-form" class="g2">
+            <div class="fld full">
+              <label>Tipo de Suporte Necessário <span class="req-mark">*</span></label>
+              <select id="ticket-category" required>
+                <option value="" disabled selected>Selecione o tipo de ocorrência...</option>
+                <option value="Sistemas / WMS Travado">Sistemas / WMS Travado</option>
+                <option value="Impressora de Etiquetas">Impressora de Etiquetas (Não imprime / Danificada)</option>
+                <option value="Coletores / RF / Hardware">Coletores / RF / Hardware com falha</option>
+                <option value="Infraestrutura (Portão / Trava / Doca)">Infraestrutura (Portão / Trava / Doca danificada)</option>
+                <option value="Equipamento (Transpaleteira / Empilhadeira)">Equipamento (Transpaleteira / Empilhadeira quebrou)</option>
+                <option value="Outros / Emergência Geral">Outros / Emergência Geral</option>
+              </select>
+            </div>
+            
+            <div class="fld full">
+              <label>Descrição do Problema <span class="req-mark">*</span></label>
+              <textarea id="ticket-description" placeholder="Descreva brevemente o problema para a equipe de suporte (Ex: Impressora Zebra não liga após queda)." required style="min-height:80px; width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm); font-family:inherit; font-size:14px;"></textarea>
+            </div>
+            
+            <div class="fld full" style="margin-top:6px;">
+              <button type="submit" class="btn btn-danger" style="margin:0; width:100%;">
+                <i class="ti ti-alert-octagon"></i>Enviar Chamado de Emergência
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Chamados do Operador -->
+        <div class="card">
+          <div class="card-title"><i class="ti ti-history"></i>Histórico de Ocorrências da Doca</div>
+          <div id="operator-tickets-list" class="tickets-list">
+            <!-- Chamados carregados em tempo real -->
+            <div class="empty-state">
+              <i class="ti ti-checkup-list"></i>
+              <strong>Sem chamados recentes</strong>
+              <p>Nenhuma emergência relatada nesta doca até o momento.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── FILA DE CHAMADOS (ADMIN) ── -->
+      <section class="panel" id="panel-admin-tickets">
+        <div class="breadcrumb"><i class="ti ti-ticket"></i><span>Atendimento</span><i class="ti ti-chevron-right"></i><span>Fila de Chamados</span></div>
+        <div class="pg-title">Painel de Suporte Emergencial</div>
+        <div class="pg-sub">Gerencie e atenda os chamados de suporte abertos pelas docas em tempo real.</div>
+
+        <!-- Métricas Rápidas -->
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi-card pending">
+            <div class="kpi-num" id="stat-pending">0</div>
+            <div class="kpi-lbl">Pendentes</div>
+          </div>
+          <div class="admin-kpi-card progress">
+            <div class="kpi-num" id="stat-progress">0</div>
+            <div class="kpi-lbl">Em Atendimento</div>
+          </div>
+          <div class="admin-kpi-card resolved">
+            <div class="kpi-num" id="stat-resolved">0</div>
+            <div class="kpi-lbl">Resolvidos Hoje</div>
+          </div>
+        </div>
+
+        <!-- Lista de Chamados (Admin) -->
+        <div class="card">
+          <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
+            <span><i class="ti ti-ticket"></i>Chamados Ativos</span>
+            <span class="header-sync" id="admin-tickets-sync" title="Atualizado em tempo real"><i class="ti ti-circle-dot"></i> Ao Vivo</span>
+          </div>
+          
+          <div class="tickets-filter-bar">
+            <button class="btn btn-outline active" data-filter="all">Todos</button>
+            <button class="btn btn-outline" data-filter="pending">Pendentes</button>
+            <button class="btn btn-outline" data-filter="progress">Em Atendimento</button>
+            <button class="btn btn-outline" data-filter="resolved">Resolvidos</button>
+          </div>
+
+          <div id="admin-tickets-list" class="tickets-list">
+            <!-- Gerado dinamicamente em tempo real -->
+            <div class="empty-state">
+              <i class="ti ti-confetti"></i>
+              <strong>Tudo sob controle!</strong>
+              <p>Nenhum chamado de emergência pendente de atendimento no momento.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── NOVO RELATÓRIO ── -->
+      <section class="panel active" id="panel-form">
+        <div class="breadcrumb"><i class="ti ti-home"></i><span>Início</span><i class="ti ti-chevron-right"></i><span>Novo relatório</span></div>
+        <div class="pg-title">Novo relatório diário</div>
+        <div class="pg-sub">Preencha os dados do turno e gere o texto para envio. · <strong id="pg-date-display" style="color:var(--ml-blue);"></strong></div>
+
+        <div class="import-section">
+          <div class="import-title"><i class="ti ti-bolt"></i>Importador Inteligente por Texto</div>
+          <textarea id="import-input" class="import-textarea" placeholder="Cole aqui o texto do relatório anterior para preencher os campos automaticamente..."></textarea>
+          <div class="import-btn-row">
+            <button class="btn" id="btn-importar" style="background:var(--ml-blue); color:#ffffff; font-size:12px; padding:8px 14px; border-radius:var(--radius-sm);">
+              <i class="ti ti-bolt"></i>Importar Dados
+            </button>
+            <button class="btn btn-outline" id="btn-limpar-importador" style="font-size:12px; padding:8px 14px; border-radius:var(--radius-sm);">
+              Limpar
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-clock"></i>Configuração do turno</div>
+          <div class="g2">
+            <div class="fld full">
+              <label>Horário de corte (ETD)</label>
+              <select id="etd">
+                <option value="03">ETD das 03:00</option>
+                <option value="01">ETD das 01:00</option>
+                <option value="22">ETD das 22:00</option>
+                <option value="21">ETD das 21:00</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-package"></i>Pedidos</div>
+          <div class="g2">
+            <div class="fld"><label>Total de pedidos <span class="req-mark">*</span></label><input type="number" inputmode="numeric" id="totalPedidos" placeholder="Ex: 1200" min="0"></div>
+            <div class="fld"><label>Total shippados <span class="req-mark">*</span></label><input type="number" inputmode="numeric" id="totalShippados" placeholder="Ex: 1180" min="0"></div>
+            <div class="fld">
+              <label>Total de ruptura</label>
+              <div class="inline-inc">
+                <input type="number" inputmode="numeric" id="ruptura" placeholder="0" min="0">
+                <button class="btn-quick-inc" data-target="ruptura" data-val="0" type="button">0</button>
+                <button class="btn-quick-inc" data-target="ruptura" data-add="1" type="button">+1</button>
+              </div>
+            </div>
+            <div class="fld"><label>Taxa de shipagem</label><div class="computed" id="taxaShip">—</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-box"></i>Packed por motivo</div>
+          <div class="g2">
+            <div class="fld">
+              <label>Desvio operacional</label>
+              <div class="inline-inc">
+                <input type="number" inputmode="numeric" id="packedDesvio" placeholder="0" min="0">
+                <button class="btn-quick-inc" data-target="packedDesvio" data-val="0" type="button">0</button>
+                <button class="btn-quick-inc" data-target="packedDesvio" data-add="1" type="button">+1</button>
+              </div>
+            </div>
+            <div class="fld">
+              <label>Atraso fluxo OUT</label>
+              <div class="inline-inc">
+                <input type="number" inputmode="numeric" id="packedAtraso" placeholder="0" min="0">
+                <button class="btn-quick-inc" data-target="packedAtraso" data-val="0" type="button">0</button>
+                <button class="btn-quick-inc" data-target="packedAtraso" data-add="1" type="button">+1</button>
+              </div>
+            </div>
+            <div class="fld">
+              <label>Travado</label>
+              <div class="inline-inc">
+                <input type="number" inputmode="numeric" id="packedTravado" placeholder="0" min="0">
+                <button class="btn-quick-inc" data-target="packedTravado" data-val="0" type="button">0</button>
+                <button class="btn-quick-inc" data-target="packedTravado" data-add="1" type="button">+1</button>
+              </div>
+            </div>
+            <div class="fld">
+              <label>RTP (atraso fluxo)</label>
+              <div class="inline-inc">
+                <input type="number" inputmode="numeric" id="rtpRtp" placeholder="0" min="0">
+                <button class="btn-quick-inc" data-target="rtpRtp" data-val="0" type="button">0</button>
+                <button class="btn-quick-inc" data-target="rtpRtp" data-add="1" type="button">+1</button>
+              </div>
+            </div>
+            <div class="fld">
+              <label>RTW (replen)</label>
+              <div class="inline-inc">
+                <input type="number" inputmode="numeric" id="rtwReplen" placeholder="0" min="0">
+                <button class="btn-quick-inc" data-target="rtwReplen" data-val="0" type="button">0</button>
+                <button class="btn-quick-inc" data-target="rtwReplen" data-add="1" type="button">+1</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-stack-2"></i>HU &amp; SPP</div>
+          <div class="g2">
+            <div class="fld">
+              <label>HU In</label>
+              <div class="inline-inc">
+                <input type="number" inputmode="numeric" id="huIn" placeholder="0" min="0">
+                <button class="btn-quick-inc" data-target="huIn" data-val="0" type="button">0</button>
+                <button class="btn-quick-inc" data-target="huIn" data-add="1" type="button">+1</button>
+              </div>
+            </div>
+            <div class="fld">
+              <label>HU Closed</label>
+              <div class="inline-inc">
+                <input type="number" inputmode="numeric" id="huClosed" placeholder="0" min="0">
+                <button class="btn-quick-inc" data-target="huClosed" data-val="0" type="button">0</button>
+                <button class="btn-quick-inc" data-target="huClosed" data-add="1" type="button">+1</button>
+              </div>
+            </div>
+            <div class="fld"><label>SPP projetado (%)</label><input type="number" id="sppProj" placeholder="99.5" step="0.1" min="0" max="100"></div>
+            <div class="fld">
+              <label>SPP real (%)</label>
+              <input type="number" id="sppReal" placeholder="99.1" step="0.1" min="0" max="100">
+              <div class="spp-csv-upload">
+                <input type="file" id="csvSppFile" accept=".csv" style="display:none;">
+                <button class="spp-csv-btn" type="button" id="btn-csv-spp">
+                  <i class="ti ti-file-spreadsheet"></i>Calcular via CSV (Doca)
+                </button>
+              </div>
+              <div class="spp-csv-result" id="sppCsvResult"></div>
+            </div>
+            <div class="fld full"><label>Litragem</label><input type="text" id="litragem" placeholder="Ex: 2.400m³"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-target"></i>Indicadores de meta</div>
+          <div class="info-note" style="margin-bottom:14px;"><i class="ti ti-info-circle"></i>OOT e SLA são os únicos indicadores que impactam o atingimento de meta (99%).</div>
+          <div class="kpi-meta-grid">
+            <div class="kpi-meta-card">
+              <div class="kpi-meta-label">OOT <span class="req-mark">*</span><span class="kpi-dot" id="d-oot"></span></div>
+              <div class="kpi-meta-row"><input type="number" id="oot" placeholder="99" step="0.1" min="0" max="100"><span class="unit">%</span></div>
+              <div id="tag-oot"></div>
+            </div>
+            <div class="kpi-meta-card">
+              <div class="kpi-meta-label">SLA / WMS <span class="req-mark">*</span><span class="kpi-dot" id="d-sla"></span></div>
+              <div class="kpi-meta-row"><input type="number" id="sla" placeholder="99" step="0.1" min="0" max="100"><span class="unit">%</span></div>
+              <div id="tag-sla"></div>
+            </div>
+          </div>
+          <div id="liveStatus" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-gauge"></i>Outros indicadores (informativos)</div>
+          <div class="kpi-info-grid">
+            <div class="kpi-info-card">
+              <div class="kpi-info-label">COT</div>
+              <div class="kpi-info-row"><input type="number" id="cot" placeholder="99" step="0.1" min="0" max="100"><span class="unit">%</span></div>
+            </div>
+            <div class="kpi-info-card">
+              <div class="kpi-info-label">DOT</div>
+              <div class="kpi-info-row"><input type="number" id="dot" placeholder="99" step="0.1" min="0" max="100"><span class="unit">%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-key"></i>Last Key</div>
+          <div class="g1">
+            <div class="fld"><label>Identificador da última chave</label><input type="text" id="lastKey" placeholder="Ex: 12:55 - Rota SP-01"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:18px;">
+          <button class="btn btn-primary" id="btnGerar" disabled style="margin-top:0;flex:1;">
+            <i class="ti ti-file-description"></i>Gerar relatório e salvar
+          </button>
+          <button class="btn btn-outline btn-danger" id="btn-limpar-campos" style="padding:13px 20px;border-radius:var(--radius);font-size:14px;">
+            <i class="ti ti-eraser"></i>Limpar
+          </button>
+        </div>
+        <div class="validation-counter" id="validationCounter">
+          <i class="ti ti-alert-circle"></i>
+          <span id="validationText">Preencha os campos essenciais para gerar</span>
+        </div>
+
+        <div id="outWrap" style="display:none;margin-top:18px;">
+          <div class="card">
+            <div class="out-header">
+              <span class="out-label">Texto gerado</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-copy" id="btn-copiar"><i class="ti ti-copy" style="font-size:13px;"></i>Copiar</button>
+              </div>
+            </div>
+            <textarea id="output" readonly></textarea>
+            <button class="btn btn-wa" id="btn-whatsapp">
+              <i class="ti ti-brand-whatsapp"></i>Abrir no WhatsApp
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── HISTÓRICO ── -->
+      <section class="panel" id="panel-hist">
+        <div class="breadcrumb"><i class="ti ti-home"></i><span>Início</span><i class="ti ti-chevron-right"></i><span>Histórico</span></div>
+        <div class="pg-title">Histórico de relatórios</div>
+        <div class="pg-sub">Relatórios sincronizados com a equipe em tempo real.</div>
+        <div class="hist-toolbar">
+          <span class="hist-count" id="histCount"></span>
+          <div class="hist-actions">
+            <button class="btn btn-green" id="btn-export-csv"><i class="ti ti-table-export"></i>Exportar tudo (CSV)</button>
+            <button class="btn btn-danger" id="btn-limpar-tudo"><i class="ti ti-trash"></i>Limpar tudo</button>
+          </div>
+        </div>
+        <div id="histList"></div>
+      </section>
+
+      <!-- ── DASHBOARD ── -->
+      <section class="panel" id="panel-dash">
+        <div class="breadcrumb"><i class="ti ti-home"></i><span>Início</span><i class="ti ti-chevron-right"></i><span>Dashboard</span></div>
+        <div class="pg-title">Dashboard mensal</div>
+        <div class="pg-sub">Acompanhe a evolução dos indicadores ao longo do mês.</div>
+
+        <div class="dash-topbar">
+          <label>Mês de referência</label>
+          <select id="mesRef"></select>
+          <label style="margin-left:10px;">Comparar com</label>
+          <select id="mesComp">
+            <option value="">Nenhum (ver só 1 mês)</option>
+          </select>
+          <button class="btn btn-green" id="btn-export-mes"><i class="ti ti-table-export"></i>Exportar mês (CSV)</button>
+        </div>
+
+        <div class="kpi-summary" id="kpiSummary"></div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Evolução dos indicadores — OOT · SLA · COT · DOT</span>
+            <div class="legend" id="chartLegend"></div>
+          </div>
+          <div style="position:relative;width:100%;height:300px;">
+            <canvas id="chartOOT" role="img" aria-label="Gráfico de evolução dos indicadores mensais."></canvas>
+          </div>
+          <div class="meta-ref-line"><i class="ti ti-minus"></i>Linha tracejada = meta (99%)</div>
+        </div>
+
+        <div class="chart-card" id="compare-card" style="display:none;margin-top:14px;">
+          <div class="chart-header">
+            <span class="chart-title">Comparativo entre meses</span>
+          </div>
+          <div id="compareGrid" class="kpi-summary"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navegação mobile">
+    <!-- Operador -->
+    <button id="mnav-operator" class="active operator-only" data-tab="operator"><i class="ti ti-anchor"></i>Doca</button>
+    
+    <!-- Administrador -->
+    <button id="mnav-admin-tickets" class="admin-only" data-tab="admin-tickets"><i class="ti ti-ticket"></i>Chamados</button>
+    <button id="mnav-form" class="admin-only" data-tab="form"><i class="ti ti-file-plus"></i>Relatório</button>
+    <button id="mnav-hist" class="admin-only" data-tab="hist"><i class="ti ti-history"></i>Histórico</button>
+    <button id="mnav-dash" class="admin-only" data-tab="dash"><i class="ti ti-chart-line"></i>Dashboard</button>
+  </nav>
+
+</div><!-- /app-root -->
+
+<!-- Toast container -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- Custom confirmation modal -->
+<div id="confirm-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header-custom" id="modal-title-el">
+      <i class="ti ti-alert-triangle" style="color:var(--err);font-size:18px;"></i>Confirmar Ação
+    </div>
+    <div class="modal-body-custom" id="modal-message-el">
+      Tem certeza que deseja realizar esta ação?
+    </div>
+    <div class="modal-footer-custom">
+      <button class="modal-btn-cancel" id="modal-cancel-btn">Cancelar</button>
+      <button class="modal-btn-confirm" id="modal-confirm-btn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     MÓDULOS JAVASCRIPT (carregados como ES Modules)
+     ════════════════════════════════════════════════════ -->
+<script type="module" src="firebase-config.js"></script>
+<script type="module" src="auth.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
