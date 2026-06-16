@@ -27,13 +27,6 @@
         <label>Nome</label>
         <input type="text" id="login-name" placeholder="Seu nome completo" autocomplete="name">
       </div>
-      <div class="fld" id="login-role-field" style="display:none;">
-        <label>Função</label>
-        <select id="login-role">
-          <option value="operador">Operador (Trabalhar em Doca)</option>
-          <option value="administrador">Administrador (Gerenciar e Relatar)</option>
-        </select>
-      </div>
       <div class="fld">
         <label>E-mail</label>
         <input type="email" id="login-email" placeholder="seu.nome@empresa.com" autocomplete="username" required>
@@ -81,135 +74,17 @@
 
   <div class="layout">
     <nav class="sidebar" aria-label="Navegação">
-      <!-- Operador -->
-      <div class="sidebar-sec operator-only">Doca</div>
-      <div class="nav-item active operator-only" id="nav-operator" data-tab="operator"><i class="ti ti-anchor"></i>Painel da Doca</div>
-      
-      <!-- Administrador -->
-      <div class="sidebar-sec admin-only">Atendimento</div>
-      <div class="nav-item admin-only" id="nav-admin-tickets" data-tab="admin-tickets"><i class="ti ti-ticket"></i>Fila de Chamados</div>
-      <div class="sidebar-sec admin-only">Relatórios</div>
-      <div class="nav-item admin-only" id="nav-form" data-tab="form"><i class="ti ti-file-plus"></i>Novo relatório</div>
-      <div class="nav-item admin-only" id="nav-hist" data-tab="hist"><i class="ti ti-history"></i>Histórico</div>
-      <div class="sidebar-sec admin-only">Análise</div>
-      <div class="nav-item admin-only" id="nav-dash" data-tab="dash"><i class="ti ti-chart-line"></i>Dashboard mensal</div>
-      
+      <div class="sidebar-sec">Relatórios</div>
+      <div class="nav-item active" id="nav-form" data-tab="form"><i class="ti ti-file-plus"></i>Novo relatório</div>
+      <div class="nav-item" id="nav-hist" data-tab="hist"><i class="ti ti-history"></i>Histórico</div>
+      <div class="sidebar-sec">Análise</div>
+      <div class="nav-item" id="nav-dash" data-tab="dash"><i class="ti ti-chart-line"></i>Dashboard mensal</div>
       <div class="sidebar-foot">
         <div class="sidebar-foot-txt">Mercado Livre · Operações<br>Dados sincronizados na nuvem</div>
       </div>
     </nav>
 
     <main class="main">
-
-      <!-- ── PAINEL DO OPERADOR ── -->
-      <section class="panel active" id="panel-operator">
-        <div class="breadcrumb"><i class="ti ti-anchor"></i><span>Operação</span><i class="ti ti-chevron-right"></i><span>Painel da Doca</span></div>
-        <div class="pg-title">Controle da Doca</div>
-        <div class="pg-sub">Selecione sua doca ativa e abra chamados de emergência caso precise de ajuda. · <strong id="operator-date-display" style="color:var(--ml-blue);"></strong></div>
-
-        <!-- Seleção de Doca -->
-        <div class="card">
-          <div class="card-title"><i class="ti ti-anchor"></i>Selecione a Doca em que está Trabalhando</div>
-          <div class="dock-selector-grid" id="dock-selector-grid">
-            <!-- Gerado via JS: Docas 01 a 12 -->
-          </div>
-          <div class="active-dock-banner" id="active-dock-banner" style="display:none;">
-            Doca Selecionada: <strong id="active-dock-name">—</strong>
-          </div>
-        </div>
-
-        <!-- Abertura de Chamado -->
-        <div class="card" id="ticket-form-card" style="display:none;">
-          <div class="card-title text-danger"><i class="ti ti-alert-triangle"></i>Abrir Chamado de Suporte de Emergência</div>
-          <p class="pg-sub" style="margin-top:-10px; margin-bottom:15px;">Use este canal para problemas graves que impedem o fluxo de expedição/recebimento.</p>
-          
-          <form id="ticket-form" class="g2">
-            <div class="fld full">
-              <label>Tipo de Suporte Necessário <span class="req-mark">*</span></label>
-              <select id="ticket-category" required>
-                <option value="" disabled selected>Selecione o tipo de ocorrência...</option>
-                <option value="Sistemas / WMS Travado">Sistemas / WMS Travado</option>
-                <option value="Impressora de Etiquetas">Impressora de Etiquetas (Não imprime / Danificada)</option>
-                <option value="Coletores / RF / Hardware">Coletores / RF / Hardware com falha</option>
-                <option value="Infraestrutura (Portão / Trava / Doca)">Infraestrutura (Portão / Trava / Doca danificada)</option>
-                <option value="Equipamento (Transpaleteira / Empilhadeira)">Equipamento (Transpaleteira / Empilhadeira quebrou)</option>
-                <option value="Outros / Emergência Geral">Outros / Emergência Geral</option>
-              </select>
-            </div>
-            
-            <div class="fld full">
-              <label>Descrição do Problema <span class="req-mark">*</span></label>
-              <textarea id="ticket-description" placeholder="Descreva brevemente o problema para a equipe de suporte (Ex: Impressora Zebra não liga após queda)." required style="min-height:80px; width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm); font-family:inherit; font-size:14px;"></textarea>
-            </div>
-            
-            <div class="fld full" style="margin-top:6px;">
-              <button type="submit" class="btn btn-danger" style="margin:0; width:100%;">
-                <i class="ti ti-alert-octagon"></i>Enviar Chamado de Emergência
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Chamados do Operador -->
-        <div class="card">
-          <div class="card-title"><i class="ti ti-history"></i>Histórico de Ocorrências da Doca</div>
-          <div id="operator-tickets-list" class="tickets-list">
-            <!-- Chamados carregados em tempo real -->
-            <div class="empty-state">
-              <i class="ti ti-checkup-list"></i>
-              <strong>Sem chamados recentes</strong>
-              <p>Nenhuma emergência relatada nesta doca até o momento.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ── FILA DE CHAMADOS (ADMIN) ── -->
-      <section class="panel" id="panel-admin-tickets">
-        <div class="breadcrumb"><i class="ti ti-ticket"></i><span>Atendimento</span><i class="ti ti-chevron-right"></i><span>Fila de Chamados</span></div>
-        <div class="pg-title">Painel de Suporte Emergencial</div>
-        <div class="pg-sub">Gerencie e atenda os chamados de suporte abertos pelas docas em tempo real.</div>
-
-        <!-- Métricas Rápidas -->
-        <div class="admin-kpi-grid">
-          <div class="admin-kpi-card pending">
-            <div class="kpi-num" id="stat-pending">0</div>
-            <div class="kpi-lbl">Pendentes</div>
-          </div>
-          <div class="admin-kpi-card progress">
-            <div class="kpi-num" id="stat-progress">0</div>
-            <div class="kpi-lbl">Em Atendimento</div>
-          </div>
-          <div class="admin-kpi-card resolved">
-            <div class="kpi-num" id="stat-resolved">0</div>
-            <div class="kpi-lbl">Resolvidos Hoje</div>
-          </div>
-        </div>
-
-        <!-- Lista de Chamados (Admin) -->
-        <div class="card">
-          <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
-            <span><i class="ti ti-ticket"></i>Chamados Ativos</span>
-            <span class="header-sync" id="admin-tickets-sync" title="Atualizado em tempo real"><i class="ti ti-circle-dot"></i> Ao Vivo</span>
-          </div>
-          
-          <div class="tickets-filter-bar">
-            <button class="btn btn-outline active" data-filter="all">Todos</button>
-            <button class="btn btn-outline" data-filter="pending">Pendentes</button>
-            <button class="btn btn-outline" data-filter="progress">Em Atendimento</button>
-            <button class="btn btn-outline" data-filter="resolved">Resolvidos</button>
-          </div>
-
-          <div id="admin-tickets-list" class="tickets-list">
-            <!-- Gerado dinamicamente em tempo real -->
-            <div class="empty-state">
-              <i class="ti ti-confetti"></i>
-              <strong>Tudo sob controle!</strong>
-              <p>Nenhum chamado de emergência pendente de atendimento no momento.</p>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <!-- ── NOVO RELATÓRIO ── -->
       <section class="panel active" id="panel-form">
@@ -467,14 +342,9 @@
   </div>
 
   <nav class="mobile-nav" aria-label="Navegação mobile">
-    <!-- Operador -->
-    <button id="mnav-operator" class="active operator-only" data-tab="operator"><i class="ti ti-anchor"></i>Doca</button>
-    
-    <!-- Administrador -->
-    <button id="mnav-admin-tickets" class="admin-only" data-tab="admin-tickets"><i class="ti ti-ticket"></i>Chamados</button>
-    <button id="mnav-form" class="admin-only" data-tab="form"><i class="ti ti-file-plus"></i>Relatório</button>
-    <button id="mnav-hist" class="admin-only" data-tab="hist"><i class="ti ti-history"></i>Histórico</button>
-    <button id="mnav-dash" class="admin-only" data-tab="dash"><i class="ti ti-chart-line"></i>Dashboard</button>
+    <button id="mnav-form" class="active" data-tab="form"><i class="ti ti-file-plus"></i>Relatório</button>
+    <button id="mnav-hist" data-tab="hist"><i class="ti ti-history"></i>Histórico</button>
+    <button id="mnav-dash" data-tab="dash"><i class="ti ti-chart-line"></i>Dashboard</button>
   </nav>
 
 </div><!-- /app-root -->

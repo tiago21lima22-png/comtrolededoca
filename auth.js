@@ -18,8 +18,6 @@ const appRoot        = document.getElementById('app-root');
 const loginForm      = document.getElementById('login-form');
 const loginNameField = document.getElementById('login-name-field');
 const loginNameEl    = document.getElementById('login-name');
-const loginRoleField = document.getElementById('login-role-field');
-const loginRoleEl    = document.getElementById('login-role');
 const loginEmailEl   = document.getElementById('login-email');
 const loginPassEl    = document.getElementById('login-password');
 const loginErrorEl   = document.getElementById('login-error');
@@ -35,7 +33,6 @@ let isSignupMode = false;
 function setMode(signup) {
   isSignupMode = signup;
   loginNameField.style.display = signup ? '' : 'none';
-  if (loginRoleField) loginRoleField.style.display = signup ? '' : 'none';
   loginNameEl.required = signup;
   loginSubmitBtn.innerHTML = signup
     ? '<i class="ti ti-user-plus"></i>Criar conta'
@@ -67,7 +64,6 @@ loginForm.addEventListener('submit', async (e) => {
   const nome = loginNameEl.value.trim();
   const email = loginEmailEl.value.trim();
   const senha = loginPassEl.value;
-  const role = loginRoleEl ? loginRoleEl.value : 'operador';
   loginErrorEl.style.display = 'none';
 
   if (isSignupMode && !nome) {
@@ -80,8 +76,7 @@ loginForm.addEventListener('submit', async (e) => {
   try {
     if (isSignupMode) {
       const credencial = await createUserWithEmailAndPassword(auth, email, senha);
-      const displayNameValue = `${nome}|${role}`;
-      await updateProfile(credencial.user, { displayName: displayNameValue });
+      await updateProfile(credencial.user, { displayName: nome });
       headerEmailEl.textContent = nome; // garante que o nome apareça já na primeira tela
     } else {
       await signInWithEmailAndPassword(auth, email, senha);
@@ -104,12 +99,7 @@ onAuthStateChanged(auth, (user) => {
   if (user) {
     loginScreen.style.display = 'none';
     appRoot.style.display = '';
-    
-    const parts = user.displayName ? user.displayName.split('|') : [user.email, 'operador'];
-    const nome = parts[0];
-    const role = parts[1] || 'operador';
-    
-    headerEmailEl.textContent = `${nome} (${role.toUpperCase()})`;
+    headerEmailEl.textContent = user.displayName || user.email;
     loginForm.reset();
     setMode(false);
   } else {
@@ -117,7 +107,5 @@ onAuthStateChanged(auth, (user) => {
     loginScreen.style.display = 'flex';
   }
 });
-
-export { auth };
 
 export { auth };
